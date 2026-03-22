@@ -121,6 +121,8 @@ and then activate the environment by
 conda activate pytorch-img2img
 ```
 
+- WSL / RTX 5090 note: the provided `environment.yml` installs PyTorch `2.9.1+cu128`, which works well on recent NVIDIA GPUs under WSL. On some WSL setups, PyTorch `DataLoader` multiprocessing can raise `OSError: [Errno 95] Operation not supported`; if that happens, add `--num_threads 0` to `train.py` and `test.py` commands (the helper scripts in `scripts/` already include this flag).
+
 - For Docker users, we provide the pre-built Docker image and Dockerfile. Please refer to our [Docker](docs/docker.md) page.
 - For Repl users, please click [![Run on Repl.it](https://repl.it/badge/github/junyanz/pytorch-CycleGAN-and-pix2pix)](https://repl.it/github/junyanz/pytorch-CycleGAN-and-pix2pix).
 
@@ -137,7 +139,7 @@ bash ./datasets/download_cyclegan_dataset.sh maps
 
 ```bash
 #!./scripts/train_cyclegan.sh
-python train.py --dataroot ./datasets/maps --name maps_cyclegan --model cycle_gan --use_wandb
+python train.py --dataroot ./datasets/maps --name maps_cyclegan --model cycle_gan --use_wandb --num_threads 0
 ```
 
 To see more intermediate results, check out `./checkpoints/maps_cyclegan/web/index.html`.
@@ -146,7 +148,7 @@ To see more intermediate results, check out `./checkpoints/maps_cyclegan/web/ind
 
 ```bash
 #!./scripts/test_cyclegan.sh
-python test.py --dataroot ./datasets/maps --name maps_cyclegan --model cycle_gan
+python test.py --dataroot ./datasets/maps --name maps_cyclegan --model cycle_gan --num_threads 0
 ```
 
 - The test results will be saved to a html file here: `./results/maps_cyclegan/latest_test/index.html`.
@@ -164,7 +166,7 @@ bash ./datasets/download_pix2pix_dataset.sh facades
 
 ```bash
 #!./scripts/train_pix2pix.sh
-python train.py --dataroot ./datasets/facades --name facades_pix2pix --model pix2pix --direction BtoA  --use_wandb
+python train.py --dataroot ./datasets/facades --name facades_pix2pix --model pix2pix --direction BtoA --use_wandb --num_threads 0
 ```
 
 To see more intermediate results, check out `./checkpoints/facades_pix2pix/web/index.html`.
@@ -173,7 +175,7 @@ To see more intermediate results, check out `./checkpoints/facades_pix2pix/web/i
 
 ```bash
 #!./scripts/test_pix2pix.sh
-python test.py --dataroot ./datasets/facades --name facades_pix2pix --model pix2pix --direction BtoA
+python test.py --dataroot ./datasets/facades --name facades_pix2pix --model pix2pix --direction BtoA --num_threads 0
 ```
 
 - The test results will be saved to a html file here: `./results/facades_pix2pix/test_latest/index.html`. You can find more scripts at `scripts` directory.
@@ -197,7 +199,7 @@ bash ./datasets/download_cyclegan_dataset.sh horse2zebra
 - Then generate the results using
 
 ```bash
-python test.py --dataroot datasets/horse2zebra/testA --name horse2zebra_pretrained --model test --no_dropout
+python test.py --dataroot datasets/horse2zebra/testA --name horse2zebra_pretrained --model test --no_dropout --num_threads 0
 ```
 
 - The option `--model test` is used for generating results of CycleGAN only for one side. This option will automatically set `--dataset_mode single`, which only loads the images from one set. On the contrary, using `--model cycle_gan` requires loading and generating results in both directions, which is sometimes unnecessary. The results will be saved at `./results/`. Use `--results_dir {directory_path_to_save_result}` to specify the results directory.
@@ -223,7 +225,7 @@ bash ./datasets/download_pix2pix_dataset.sh facades
 - Then generate the results using
 
 ```bash
-python test.py --dataroot ./datasets/facades/ --direction BtoA --model pix2pix --name facades_label2photo_pretrained
+python test.py --dataroot ./datasets/facades/ --direction BtoA --model pix2pix --name facades_label2photo_pretrained --num_threads 0
 ```
 
 - Note that we specified `--direction BtoA` as Facades dataset's A to B direction is photos to labels.
