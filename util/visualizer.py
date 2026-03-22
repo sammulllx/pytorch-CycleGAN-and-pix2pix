@@ -4,7 +4,6 @@ import ntpath
 import time
 from . import util, html
 from pathlib import Path
-import wandb
 import os
 import torch.distributed as dist
 
@@ -59,14 +58,22 @@ class Visualizer:
         self.name = opt.name
         self.saved = False
         self.use_wandb = opt.use_wandb
+        self.wandb = None
         self.current_epoch = 0
 
         # Initialize wandb if enabled
         if self.use_wandb:
+            try:
+                import wandb
+            except ImportError as exc:
+                raise ImportError(
+                    "wandb is not installed. Install it or run without --use_wandb."
+                ) from exc
+            self.wandb = wandb
             # Only initialize wandb on main process (rank 0)
             if not dist.is_initialized() or dist.get_rank() == 0:
                 self.wandb_project_name = getattr(opt, "wandb_project_name", "CycleGAN-and-pix2pix")
-                self.wandb_run = wandb.init(project=self.wandb_project_name, name=opt.name, config=opt) if not wandb.run else wandb.run
+                self.wandb_run = self.wandb.init(project=self.wandb_project_name, name=opt.name, config=opt) if not self.wandb.run else self.wandb.run
                 self.wandb_run._label(repo="CycleGAN-and-pix2pix")
             else:
                 self.wandb_run = None
@@ -105,7 +112,7 @@ class Visualizer:
             ims_dict = {}
             for label, image in visuals.items():
                 image_numpy = util.tensor2im(image)
-                wandb_image = wandb.Image(image_numpy, caption=f"{label} - Step {total_iters}")
+                wandb_image = self.wandb.Image(image_numpy, caption=f"{label} - Step {total_iters}")
                 ims_dict[f"results/{label}"] = wandb_image
             self.wandb_run.log(ims_dict, step=total_iters)
 

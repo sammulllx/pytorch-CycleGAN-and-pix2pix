@@ -26,7 +26,7 @@ class TestBeforePush:
         
         result = subprocess.run([
             "python", "test.py", "--model", "test", "--dataroot", "./datasets/mini",
-            "--name", "horse2zebra_pretrained", "--no_dropout", "--num_test", "1"
+            "--name", "horse2zebra_pretrained", "--no_dropout", "--num_test", "1", "--num_threads", "0"
         ], capture_output=True, text=True)
         
         assert result.returncode == 0, f"CycleGAN test failed: {result.stderr}"
@@ -41,7 +41,7 @@ class TestBeforePush:
         
         result = subprocess.run([
             "python", "test.py", "--dataroot", "./datasets/facades/", "--direction", "BtoA",
-            "--model", "pix2pix", "--name", "facades_label2photo_pretrained", "--num_test", "1"
+            "--model", "pix2pix", "--name", "facades_label2photo_pretrained", "--num_test", "1", "--num_threads", "0"
         ], capture_output=True, text=True)
         
         assert result.returncode == 0, f"Pix2pix test failed: {result.stderr}"
@@ -52,7 +52,7 @@ class TestBeforePush:
         train_result = subprocess.run([
             "python", "train.py", "--model", "cycle_gan", "--name", "temp_cyclegan",
             "--dataroot", "./datasets/mini", "--n_epochs", "1", "--n_epochs_decay", "0",
-            "--save_latest_freq", "10", "--print_freq", "1"
+            "--save_latest_freq", "10", "--print_freq", "1", "--num_threads", "0"
         ], capture_output=True, text=True)
         
         assert train_result.returncode == 0, f"CycleGAN training failed: {train_result.stderr}"
@@ -60,7 +60,7 @@ class TestBeforePush:
         # Test
         test_result = subprocess.run([
             "python", "test.py", "--model", "test", "--name", "temp_cyclegan",
-            "--dataroot", "./datasets/mini", "--num_test", "1", "--model_suffix", "_A", "--no_dropout"
+            "--dataroot", "./datasets/mini", "--num_test", "1", "--model_suffix", "_A", "--no_dropout", "--num_threads", "0"
         ], capture_output=True, text=True)
         
         assert test_result.returncode == 0, f"CycleGAN testing failed: {test_result.stderr}"
@@ -71,7 +71,7 @@ class TestBeforePush:
         train_result = subprocess.run([
             "python", "train.py", "--model", "pix2pix", "--name", "temp_pix2pix",
             "--dataroot", "./datasets/mini_pix2pix", "--n_epochs", "1", "--n_epochs_decay", "5",
-            "--save_latest_freq", "10"
+            "--save_latest_freq", "10", "--num_threads", "0"
         ], capture_output=True, text=True)
         
         assert train_result.returncode == 0, f"Pix2pix training failed: {train_result.stderr}"
@@ -79,7 +79,7 @@ class TestBeforePush:
         # Test
         test_result = subprocess.run([
             "python", "test.py", "--model", "pix2pix", "--name", "temp_pix2pix",
-            "--dataroot", "./datasets/mini_pix2pix", "--num_test", "1"
+            "--dataroot", "./datasets/mini_pix2pix", "--num_test", "1", "--num_threads", "0"
         ], capture_output=True, text=True)
         
         assert test_result.returncode == 0, f"Pix2pix testing failed: {test_result.stderr}"
@@ -90,7 +90,7 @@ class TestBeforePush:
         train_result = subprocess.run([
             "python", "train.py", "--model", "template", "--name", "temp2",
             "--dataroot", "./datasets/mini_pix2pix", "--n_epochs", "1", "--n_epochs_decay", "0",
-            "--save_latest_freq", "10"
+            "--save_latest_freq", "10", "--num_threads", "0"
         ], capture_output=True, text=True)
         
         assert train_result.returncode == 0, f"Template training failed: {train_result.stderr}"
@@ -98,7 +98,7 @@ class TestBeforePush:
         # Test
         test_result = subprocess.run([
             "python", "test.py", "--model", "template", "--name", "temp2",
-            "--dataroot", "./datasets/mini_pix2pix", "--num_test", "1"
+            "--dataroot", "./datasets/mini_pix2pix", "--num_test", "1", "--num_threads", "0"
         ], capture_output=True, text=True)
         
         assert test_result.returncode == 0, f"Template testing failed: {test_result.stderr}"
@@ -109,7 +109,7 @@ class TestBeforePush:
         train_result = subprocess.run([
             "python", "train.py", "--model", "colorization", "--name", "temp_color",
             "--dataroot", "./datasets/mini_colorization", "--n_epochs", "1", "--n_epochs_decay", "0",
-            "--save_latest_freq", "5"
+            "--save_latest_freq", "5", "--num_threads", "0"
         ], capture_output=True, text=True)
         
         assert train_result.returncode == 0, f"Colorization training failed: {train_result.stderr}"
@@ -117,7 +117,7 @@ class TestBeforePush:
         # Test
         test_result = subprocess.run([
             "python", "test.py", "--model", "colorization", "--name", "temp_color",
-            "--dataroot", "./datasets/mini_colorization", "--num_test", "1"
+            "--dataroot", "./datasets/mini_colorization", "--num_test", "1", "--num_threads", "0"
         ], capture_output=True, text=True)
         
         assert test_result.returncode == 0, f"Colorization testing failed: {test_result.stderr}"
